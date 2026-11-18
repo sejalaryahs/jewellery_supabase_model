@@ -5,7 +5,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from training.augmentations import get_validation_transform
+def preprocess_image(image: Image.Image, image_size: int = 224) -> np.ndarray:
+    image = image.convert("RGB").resize((image_size, image_size), Image.Resampling.BICUBIC)
+    arr = np.asarray(image, dtype=np.float32) / 255.0
+    mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+    std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+    arr = (arr - mean) / std
+    arr = np.transpose(arr, (2, 0, 1))
+    return np.expand_dims(arr, axis=0).astype(np.float32)
 
 from .database.supabase import supabase
 from .model_loader import ModelLoader
@@ -53,9 +60,6 @@ class JewelleryMatchingService:
         # ONNX model
         self.model_loader = ModelLoader()
         self.model_loader.load_model()
-
-        # Validation preprocessing
-        self.transform = get_validation_transform()
 
         # Matcher
         self.matcher = JewelleryMatcher(
@@ -109,10 +113,8 @@ class JewelleryMatchingService:
                 image = ImageOps.exif_transpose(image)
                 image = image.convert("RGB")
 
-                image_tensor = self.transform(image)
-
-            # Convert transformed image to ONNX input.
-            image_array = image_tensor.unsqueeze(0).cpu().numpy().astype(np.float32)
+                # Convert transformed image to ONNX input.
+            image_array = preprocess_image(image)
 
             expected_shape = (1, 3, 224, 224)
 
