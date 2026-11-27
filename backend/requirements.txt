@@ -1,0 +1,12 @@
+
+Flask
+Flask-CORS
+python-dotenv
+numpy
+Pillow
+torch
+torchvision
+transformers
+onnxruntime
+pillow
+scikit-learn
