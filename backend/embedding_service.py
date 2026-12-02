@@ -13,7 +13,7 @@ from backend.database.supabase import (
 )
 from backend.model_loader import ModelLoader
 from backend.segmentation import segment_jewellery
-from training.augmentations import get_validation_transform
+from backend.preprocessing import get_validation_transform
 
 logger = logging.getLogger(__name__)
 
@@ -169,7 +169,7 @@ class JewelleryEmbeddingService:
 
             tensor = self.transform(image)
 
-        return tensor.unsqueeze(0).cpu().numpy().astype(np.float32)
+        return np.expand_dims(tensor, axis=0).astype(np.float32)
 
     # -----------------------------------------------------
     # GENERATE EMBEDDING

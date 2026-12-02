@@ -14,7 +14,7 @@ from backend.database.supabase import (
 )
 from backend.model_loader import ModelLoader
 from backend.segmentation import segment_jewellery
-from training.augmentations import get_validation_transform
+from backend.preprocessing import get_validation_transform
 
 # ============================================================
 # CONFIGURATION
@@ -255,7 +255,7 @@ def generate_embedding(
         raise ValueError(f"Unexpected tensor shape: {tuple(tensor.shape)}")
 
     # Convert to NumPy for ONNX Runtime.
-    input_array = tensor.unsqueeze(0).cpu().numpy().astype(np.float32)
+    input_array = np.expand_dims(tensor, axis=0).astype(np.float32)
 
     # Expected ONNX input:
     # (1, 3, 224, 224)

@@ -41,7 +41,7 @@ class JewelleryMatcher:
     ) -> np.ndarray:
 
         if hasattr(embedding, "detach"):
-            embedding = embedding.detach().cpu().numpy()
+            embedding = embedding.detach()
 
         try:
             array = np.asarray(

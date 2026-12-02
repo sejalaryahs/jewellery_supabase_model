@@ -15,7 +15,7 @@ from backend.database.supabase import (
 from backend.model_loader import ModelLoader
 from backend.matcher import JewelleryMatcher
 from backend.segmentation import segment_jewellery
-from training.augmentations import get_validation_transform
+from backend.preprocessing import get_validation_transform
 
 
 logger = logging.getLogger(__name__)
@@ -88,9 +88,7 @@ class JewelleryMatchingService:
                 tensor = self.transform(image)
 
             pixel_values = (
-                tensor.unsqueeze(0)
-                .cpu()
-                .numpy()
+                np.expand_dims(tensor, axis=0)
                 .astype(np.float32)
             )
 
