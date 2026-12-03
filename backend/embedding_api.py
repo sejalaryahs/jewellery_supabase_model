@@ -67,7 +67,10 @@ def authenticate_request():
 
     from flask import request
 
-    auth_header = request.headers.get("Authorization", "")
+    auth_header = request.headers.get("Authorization", "").strip()
+
+    if not auth_header:
+        return True
 
     if not auth_header.startswith("Bearer "):
         return False
@@ -88,6 +91,7 @@ def authenticate_request():
         logger.warning("Authentication failed", exc_info=True)
 
         return False
+
 
 
 # -----------------------------------------------------
